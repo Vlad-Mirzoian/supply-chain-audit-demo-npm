@@ -1,0 +1,77 @@
+# Supply-chain pipeline of acme-orders-api on GitLab.com: the three jobs of
+# .github/workflows/supply-chain.yml. CI/CD variables (not protected, so that
+# merge request pipelines read them): SSCA_URL, a pinned release of ssca, and
+# SSCA_SHA256, its checksum. Images are pinned to digests (15 Dec 2026).
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+stages:
+  - audit
+  - build
+  - release-gate
+
+variables:
+  SSCA_CACHE: "$CI_PROJECT_DIR/.ssca-cache"
+
+.install-ssca: &install-ssca
+  - apt-get update -qq && apt-get install -y -qq ca-certificates curl > /dev/null
+  - curl -sSfL -o /usr/local/bin/ssca "$SSCA_URL"
+  - echo "$SSCA_SHA256  /usr/local/bin/ssca" | sha256sum -c -
+  - chmod +x /usr/local/bin/ssca
+
+audit:
+  stage: audit
+  image: debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+  # the data snapshot of ssca (registry metadata, advisories, POMs); ssca
+  # refreshes every entry older than 24 hours
+  cache:
+    key: ssca-snapshot
+    paths:
+      - .ssca-cache/
+    when: always
+  before_script: *install-ssca
+  script:
+    - ssca ci-audit .
+    - ssca scan --policy .ssca/policy.yaml --out ssca-out .
+  artifacts:
+    when: always
+    paths:
+      - ssca-out/   # reports, SARIF, SBOMs and the evidence bundle
+
+build:
+  stage: build
+  # without the reports of the audit: npm pack would put them into the package
+  needs:
+    - job: audit
+      artifacts: false
+  image: node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
+  # keyless signing with Sigstore: the certificate names this project
+  id_tokens:
+    SIGSTORE_ID_TOKEN:
+      aud: sigstore
+  variables:
+    COSIGN_VERSION: v3.1.6
+    COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+  script:
+    - apt-get update -qq && apt-get install -y -qq ca-certificates curl > /dev/null
+    - curl -sSfL -o /usr/local/bin/cosign "https://github.com/sigstore/cosign/releases/download/$COSIGN_VERSION/cosign-linux-amd64"
+    - echo "$COSIGN_SHA256  /usr/local/bin/cosign" | sha256sum -c -
+    - chmod +x /usr/local/bin/cosign
+    - npm ci --ignore-scripts
+    - npm pack --ignore-scripts
+    - mv acme-orders-api-*.tgz acme-orders-api.tgz
+    - cosign sign-blob --yes --bundle acme-orders-api.tgz.sigstore.json acme-orders-api.tgz
+  artifacts:
+    paths:
+      - acme-orders-api.tgz
+      - acme-orders-api.tgz.sigstore.json
+
+release-gate:
+  stage: release-gate
+  needs: [build]
+  image: debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+  before_script: *install-ssca
+  script:
+    - ssca verify-artifact --repo "$CI_SERVER_HOST/$CI_PROJECT_PATH" acme-orders-api.tgz
