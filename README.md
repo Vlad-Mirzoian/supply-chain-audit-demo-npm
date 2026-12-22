@@ -40,7 +40,7 @@ the table below is a built-in one; s5 is stopped earlier, by `ssca ci-audit`.
 
 The same repository, with the same branches and commits, is published on
 GitLab.com as
-[supply-chain-audit-demo](https://gitlab.com/Vlad-Mirzoian/supply-chain-audit-demo).
+[supply-chain-audit-demo-npm](https://gitlab.com/Vlad-Mirzoian/supply-chain-audit-demo-npm).
 [`.gitlab-ci.yml`](.gitlab-ci.yml) runs the three jobs of the GitHub workflow on
 GitLab.com runners, every image pinned to a digest:
 
