@@ -82,7 +82,7 @@ the lockfile entry of the branch is changed.
 The numbers start at s2 because s1 (a release without provenance) was withdrawn
 in December 2026.
 
-The decisions above were obtained with ssca 1.3.0; `extends` needs ssca 1.1.0 or
+The decisions above were obtained with ssca 1.3.1; `extends` needs ssca 1.1.0 or
 newer and the check of the GitLab job of s5 needs 1.2.2. The scores of
 individual components can change over time as advisories and registry data
 change.
