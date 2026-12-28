@@ -39,10 +39,8 @@ the table below is a built-in one; s5 is stopped earlier, by `ssca ci-audit`.
 ## GitLab
 
 [`.gitlab-ci.yml`](.gitlab-ci.yml) runs the three jobs of the GitHub workflow on
-GitLab.com runners, every image pinned to a digest. Its runs with the same
-branches are in an archived copy of this repository,
-[supply-chain-audit-demo-npm](https://gitlab.com/Vlad-Mirzoian/supply-chain-audit-demo-npm)
-on GitLab.com:
+GitLab.com runners, every image pinned to a digest. It is an example for
+projects on GitLab and does not run here:
 
 1. **audit** — the same `ssca ci-audit` and `ssca scan` with the project
    policy; the reports, SBOMs and the evidence bundle are kept as job
@@ -53,7 +51,7 @@ on GitLab.com:
 3. **release-gate** — `ssca verify-artifact --repo` with the path of this project
    accepts the package only when it was signed by a pipeline of this project.
 
-There the scenario branches were opened as merge requests. CI/CD variables (not
+It needs two CI/CD variables (not
 protected, so that merge request pipelines read them): `SSCA_URL`, a release
 of ssca, and `SSCA_SHA256`, its checksum.
 
