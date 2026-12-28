@@ -38,11 +38,11 @@ the table below is a built-in one; s5 is stopped earlier, by `ssca ci-audit`.
 
 ## GitLab
 
-The same repository, with the same branches and commits, is published on
-GitLab.com as
-[supply-chain-audit-demo-npm](https://gitlab.com/Vlad-Mirzoian/supply-chain-audit-demo-npm).
 [`.gitlab-ci.yml`](.gitlab-ci.yml) runs the three jobs of the GitHub workflow on
-GitLab.com runners, every image pinned to a digest:
+GitLab.com runners, every image pinned to a digest. Its runs with the same
+branches are in an archived copy of this repository,
+[supply-chain-audit-demo-npm](https://gitlab.com/Vlad-Mirzoian/supply-chain-audit-demo-npm)
+on GitLab.com:
 
 1. **audit** — the same `ssca ci-audit` and `ssca scan` with the project
    policy; the reports, SBOMs and the evidence bundle are kept as job
@@ -53,19 +53,19 @@ GitLab.com runners, every image pinned to a digest:
 3. **release-gate** — `ssca verify-artifact --repo` with the path of this project
    accepts the package only when it was signed by a pipeline of this project.
 
-There the scenario branches are opened as merge requests. CI/CD variables (not
+There the scenario branches were opened as merge requests. CI/CD variables (not
 protected, so that merge request pipelines read them): `SSCA_URL`, a release
 of ssca, and `SSCA_SHA256`, its checksum.
 
 ## Scenarios
 
 `main` is the clean service and passes. Each scenario branch adds one realistic
-supply-chain attack or mistake and is opened as a pull request (on GitLab a
-merge request) against `main`:
+supply-chain attack or mistake and is opened as a pull request
+against `main`:
 
 | Branch | Change in the pull request | Expected decision |
 |---|---|---|
-| `main` | — | **PASS** (5 high-band warnings) |
+| `main` | — | **PASS** (1 high-band warning) |
 | `s2-critical-reachable-cve` | downgrade ejs to 3.1.6 to match legacy templates | **FAIL**: `critical-reachable-cve` (GHSA-phwq-j96m-2c2q, template injection, reachable from `src/`) |
 | `s3-dependency-confusion` | add the internal package `acme-billing-core`; the lockfile resolves it from the public registry instead of the internal one | **FAIL**: `dependency-confusion`, `band-critical` |
 | `s4-compromised-dev-tool` | add `eslint-config-prettier` 10.1.7 as a development dependency | **FAIL**: `known-malicious` (MAL-2025-6022), `band-critical` |
@@ -82,8 +82,9 @@ the lockfile entry of the branch is changed.
 The numbers start at s2 because s1 (a release without provenance) was withdrawn
 in December 2026.
 
-The decisions above were obtained with ssca 1.3.1; `extends` needs ssca 1.1.0 or
-newer and the check of the GitLab job of s5 needs 1.2.2. The scores of
+The decisions above were obtained with ssca 1.6.0, the version that the pipeline
+runs; a newer one is put in when it changes a decision. `extends` needs ssca
+1.1.0 or newer and the check of the GitLab job of s5 needs 1.2.2. The scores of
 individual components can change over time as advisories and registry data
 change.
 
