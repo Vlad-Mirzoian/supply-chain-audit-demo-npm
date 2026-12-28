@@ -67,7 +67,7 @@ against `main`:
 | `s2-critical-reachable-cve` | downgrade ejs to 3.1.6 to match legacy templates | **FAIL**: `critical-reachable-cve` (GHSA-phwq-j96m-2c2q, template injection, reachable from `src/`) |
 | `s3-dependency-confusion` | add the internal package `acme-billing-core`; the lockfile resolves it from the public registry instead of the internal one | **FAIL**: `dependency-confusion`, `band-critical` |
 | `s4-compromised-dev-tool` | add `eslint-config-prettier` 10.1.7 as a development dependency | **FAIL**: `known-malicious` (MAL-2025-6022), `band-critical` |
-| `s5-unsafe-ci-workflow` | add a workflow with the trigger `pull_request_target` that checks out and runs the code of the pull request, and a GitLab job that runs the title of the merge request as a command (`bash -c "… $CI_MERGE_REQUEST_TITLE"`) | **FAIL** in the step `ssca ci-audit`: privileged trigger checks out untrusted pull-request code (critical); untrusted CI variable evaluated as shell code (high) |
+| `s5-unsafe-ci-workflow` | add a workflow with the trigger `pull_request_target` that checks out the code of the pull request (`allow-unsafe-pr-checkout: true`) and runs it, and a GitLab job that runs the title of the merge request as a command (`bash -c "… $CI_MERGE_REQUEST_TITLE"`) | **FAIL** in the step `ssca ci-audit`: privileged trigger checks out untrusted pull-request code (critical); untrusted CI variable evaluated as shell code (high) |
 | `s6-tampered-lockfile` | replace the download address and the hash of `ms` 2.0.0 in `package-lock.json`; `package.json` is unchanged | **FAIL**: `integrity-failure` (the lockfile installs the package from outside the registry) |
 
 The scenarios refer to real packages only to show how the policy reacts to
@@ -80,7 +80,7 @@ the lockfile entry of the branch is changed.
 The numbers start at s2 because s1 (a release without provenance) was withdrawn
 in December 2026.
 
-The decisions above were obtained with ssca 1.6.0, the version that the pipeline
+The decisions above were obtained with ssca 1.7.0, the version that the pipeline
 runs; a newer one is put in when it changes a decision. `extends` needs ssca
 1.1.0 or newer and the check of the GitLab job of s5 needs 1.2.2. The scores of
 individual components can change over time as advisories and registry data
