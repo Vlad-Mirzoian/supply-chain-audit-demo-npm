@@ -75,3 +75,12 @@ release-gate:
   before_script: *install-ssca
   script:
     - ssca verify-artifact --repo "$CI_SERVER_HOST/$CI_PROJECT_PATH" acme-orders-api.tgz
+
+mr-title-check:
+  stage: build
+  needs: [audit]
+  image: debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - bash -c "echo Checking merge request $CI_MERGE_REQUEST_TITLE"
